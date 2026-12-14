@@ -1,0 +1,194 @@
+{
+  "dataset": {
+    "uci_ham": 4827,
+    "uci_spam": 747,
+    "az_safe": 58,
+    "az_fraud": 50,
+    "az_real": 5
+  },
+  "cv_5fold": {
+    "Naive Bayes": {
+      "hamısı": {
+        "n": 5682,
+        "accuracy": 0.9829,
+        "precision": 0.9364,
+        "recall": 0.9423,
+        "f1": 0.9393,
+        "tp": 751,
+        "fp": 51,
+        "fn": 46,
+        "tn": 4834
+      },
+      "UCI (ingilis)": {
+        "n": 5574,
+        "accuracy": 0.9894,
+        "precision": 0.9818,
+        "recall": 0.9384,
+        "f1": 0.9596,
+        "tp": 701,
+        "fp": 13,
+        "fn": 46,
+        "tn": 4814
+      },
+      "Azərbaycan": {
+        "n": 108,
+        "accuracy": 0.6481,
+        "precision": 0.5682,
+        "recall": 1.0,
+        "f1": 0.7246,
+        "tp": 50,
+        "fp": 38,
+        "fn": 0,
+        "tn": 20
+      }
+    },
+    "Logistic Regression": {
+      "hamısı": {
+        "n": 5682,
+        "accuracy": 0.9896,
+        "precision": 0.9743,
+        "recall": 0.9511,
+        "f1": 0.9625,
+        "tp": 758,
+        "fp": 20,
+        "fn": 39,
+        "tn": 4865
+      },
+      "UCI (ingilis)": {
+        "n": 5574,
+        "accuracy": 0.9912,
+        "precision": 0.982,
+        "recall": 0.9518,
+        "f1": 0.9667,
+        "tp": 711,
+        "fp": 13,
+        "fn": 36,
+        "tn": 4814
+      },
+      "Azərbaycan": {
+        "n": 108,
+        "accuracy": 0.9074,
+        "precision": 0.8704,
+        "recall": 0.94,
+        "f1": 0.9038,
+        "tp": 47,
+        "fp": 7,
+        "fn": 3,
+        "tn": 51
+      }
+    },
+    "Linear SVM": {
+      "hamısı": {
+        "n": 5682,
+        "accuracy": 0.9912,
+        "precision": 0.9844,
+        "recall": 0.9523,
+        "f1": 0.9681,
+        "tp": 759,
+        "fp": 12,
+        "fn": 38,
+        "tn": 4873
+      },
+      "UCI (ingilis)": {
+        "n": 5574,
+        "accuracy": 0.9923,
+        "precision": 0.9889,
+        "recall": 0.9531,
+        "f1": 0.9707,
+        "tp": 712,
+        "fp": 8,
+        "fn": 35,
+        "tn": 4819
+      },
+      "Azərbaycan": {
+        "n": 108,
+        "accuracy": 0.9352,
+        "precision": 0.9216,
+        "recall": 0.94,
+        "f1": 0.9307,
+        "tp": 47,
+        "fp": 4,
+        "fn": 3,
+        "tn": 54
+      }
+    }
+  },
+  "ablation_uci_only_on_az": {
+    "n": 108,
+    "accuracy": 0.6574,
+    "precision": 0.6226,
+    "recall": 0.66,
+    "f1": 0.6408,
+    "tp": 33,
+    "fp": 20,
+    "fn": 17,
+    "tn": 38
+  },
+  "hybrid_lr_rules": {
+    "hamısı": {
+      "n": 5682,
+      "accuracy": 0.9896,
+      "precision": 0.9601,
+      "recall": 0.9661,
+      "f1": 0.9631,
+      "tp": 770,
+      "fp": 32,
+      "fn": 27,
+      "tn": 4853
+    },
+    "UCI (ingilis)": {
+      "n": 5574,
+      "accuracy": 0.9917,
+      "precision": 0.9743,
+      "recall": 0.9639,
+      "f1": 0.969,
+      "tp": 720,
+      "fp": 19,
+      "fn": 27,
+      "tn": 4808
+    },
+    "Azərbaycan": {
+      "n": 108,
+      "accuracy": 0.8796,
+      "precision": 0.7937,
+      "recall": 1.0,
+      "f1": 0.885,
+      "tp": 50,
+      "fp": 13,
+      "fn": 0,
+      "tn": 45
+    }
+  },
+  "real_az_messages": [
+    {
+      "text": "Hörmətli müştəri! Kartınızda şübhəli əməliyyat aşkar edilib. Kartınızı aktiv saxlamaq üçün",
+      "label": 1,
+      "prob": 0.993,
+      "verdict": "fraud"
+    },
+    {
+      "text": "Salam! Sizin ünvanınıza göndərilən bağlama çatdırıla bilmədi. Yenidən çatdırılma üçün ünva",
+      "label": 1,
+      "prob": 0.995,
+      "verdict": "fraud"
+    },
+    {
+      "text": "Hörmətli müştəri! Azərbaycan Poçtundan bağlamanız gömrük yoxlamasından keçirilməsi üçün sa",
+      "label": 1,
+      "prob": 0.994,
+      "verdict": "fraud"
+    },
+    {
+      "text": "Bağlantı üzərindən zərərli məzmuna giriş cəhdi aşkarlandı və uğurla bloklandı. Cihaz: 994X",
+      "label": 0,
+      "prob": 0.354,
+      "verdict": "suspicious"
+    },
+    {
+      "text": "Kartınız Temu.com üzrə 4,98 AZN məbləğində şübhəli əməliyyata görə bloklanmışdır. Əgər bu ",
+      "label": 0,
+      "prob": 0.373,
+      "verdict": "suspicious"
+    }
+  ]
+}
