@@ -6,6 +6,7 @@ Veb-tətbiq: SMS mətnini yapışdırın, tətbiq onu **Fırıldaq**, **Şübhə
 
 ## Fayllar
 - `app.py` — Streamlit veb-tətbiqi
+- `ocr.py` — ekran şəklindən mətnin oxunması (Tesseract OCR, `packages.txt` ilə quraşdırılır)
 - `fisinq.py` — model (TF-IDF + Logistik Reqressiya) və qaydalara əsaslanan izahlar
 - `train_eval.py` — eksperiment: 3 modelin müqayisəsi, 5 qatlı çarpaz yoxlama, nəticələr `metrics.json`-a yazılır
 - `data/sms_spam_uci.tsv` — UCI SMS Spam Collection (Almeida & Hidalgo, 2011), CC BY 4.0, https://doi.org/10.24432/C5CC84

@@ -37,59 +37,85 @@ EXAMPLES = {
     "Adi mesaj": "Salam, sabah dərs saat 9-da başlayır, kitabları unutma.",
 }
 
+def show_result(text):
+    model = get_model()
+    prob = float(model.predict_proba([text])[0, 1])
+    reasons = explain(text)
+    v = verdict(prob, reasons)
+    if v == "fraud":
+        st.error("### 🚨 FIRILDAQ — bu SMS fırıldaqçı mesaja çox oxşayır")
+    elif v == "suspicious":
+        st.warning("### ⚠️ ŞÜBHƏLİ — ehtiyatlı olun")
+    else:
+        st.success("### ✅ TƏHLÜKƏSİZ görünür")
+    st.metric("Fırıldaq ehtimalı (ML modeli)", f"{prob * 100:.1f}%")
+    st.progress(min(max(prob, 0.0), 1.0))
+    bad = [r for w, r in reasons if w > 0]
+    good = [r for w, r in reasons if w < 0]
+    if bad:
+        st.subheader("Şübhəli əlamətlər")
+        for r in bad:
+            st.markdown(f"- 🔴 {r}")
+    for r in good:
+        st.markdown(f"- 🟢 {r}")
+    words = top_words(model, text)
+    if words:
+        st.subheader("Modelin diqqət etdiyi sözlər")
+        st.write(", ".join(f"`{w}`" for w, _ in words))
+    if v != "safe":
+        st.info("**Məsləhət:** linkə keçməyin, kart məlumatlarını, PIN və SMS kodunu heç kimə verməyin. "
+                "Şübhə varsa, bankın və ya qurumun rəsmi nömrəsinə özünüz zəng edin.")
+    st.caption("Bu alət tədqiqat məqsədlidir və 100% dəqiq deyil. Son qərarı ehtiyatla verin.")
+
+
+st.markdown("<style>.stMarkdown p, .stMarkdown li, textarea {font-size: 18px !important;}</style>",
+            unsafe_allow_html=True)
 st.title("🛡️ FişinqSkan")
 st.markdown("**Azərbaycan dilində fırıldaqçı SMS-lərin maşın öyrənməsi ilə aşkarlanması**")
 
 tab1, tab2, tab3 = st.tabs(["SMS-i yoxla", "Model necə işləyir", "Məlumat mənbələri"])
 
 with tab1:
-    st.write("Şübhəli SMS-in mətnini aşağıya yapışdırın və **Yoxla** düyməsini basın.")
+    st.markdown("#### 📷 1-ci yol: SMS-in ekran şəklini yükləyin")
+    st.caption("Telefonda SMS-in şəklini çəkin (screenshot) və buraya yükləyin. Mətn avtomatik oxunacaq.")
+    up = st.file_uploader("Ekran şəkli", type=["png", "jpg", "jpeg", "webp"], label_visibility="collapsed")
+    if up is not None and st.session_state.get("img_id") != up.file_id:
+        st.session_state["img_id"] = up.file_id
+        try:
+            from PIL import Image
+            from ocr import image_to_text
+            with st.spinner("Şəkildəki mətn oxunur..."):
+                st.session_state["sms"] = image_to_text(Image.open(up))
+            st.session_state["auto_check"] = True
+        except Exception as e:  # OCR quraşdırılmayıbsa və ya şəkil oxunmursa
+            st.error(f"Şəkli oxumaq alınmadı. Mətni əl ilə yapışdırın. ({e})")
+    if up is not None:
+        with st.expander("Yüklənmiş şəkil", expanded=False):
+            st.image(up, width=320)
+
+    st.markdown("#### ✍️ 2-ci yol: SMS mətnini yapışdırın")
     cols = st.columns(len(EXAMPLES))
     for c, (name, txt) in zip(cols, EXAMPLES.items()):
         if c.button(name, width="stretch"):
             st.session_state["sms"] = txt
-    text = st.text_area("SMS mətni", key="sms", height=150, placeholder="Məsələn: Kartınız bloklanıb, təsdiq üçün linkə daxil olun...")
+    text = st.text_area("SMS mətni (şəkildən oxunan mətni burada düzəldə bilərsiniz)", key="sms", height=180,
+                        placeholder="Məsələn: Kartınız bloklanıb, təsdiq üçün linkə daxil olun...")
 
-    if st.button("🔍 Yoxla", type="primary", width="stretch"):
+    clicked = st.button("🔍 Yoxla", type="primary", width="stretch")
+    if clicked or st.session_state.pop("auto_check", False):
         if not text.strip():
-            st.warning("Zəhmət olmasa SMS mətnini daxil edin.")
+            st.warning("Şəkildə və ya xanada mətn tapılmadı. Zəhmət olmasa SMS mətnini daxil edin.")
         else:
-            model = get_model()
-            prob = float(model.predict_proba([text])[0, 1])
-            reasons = explain(text)
-            v = verdict(prob, reasons)
-            if v == "fraud":
-                st.error("### 🚨 FIRILDAQ — bu SMS fırıldaqçı mesaja çox oxşayır")
-            elif v == "suspicious":
-                st.warning("### ⚠️ ŞÜBHƏLİ — ehtiyatlı olun")
-            else:
-                st.success("### ✅ TƏHLÜKƏSİZ görünür")
-            st.metric("Fırıldaq ehtimalı (ML modeli)", f"{prob * 100:.1f}%")
-            st.progress(min(max(prob, 0.0), 1.0))
-
-            bad = [r for w, r in reasons if w > 0]
-            good = [r for w, r in reasons if w < 0]
-            if bad:
-                st.subheader("Şübhəli əlamətlər")
-                for r in bad:
-                    st.markdown(f"- 🔴 {r}")
-            if good:
-                for r in good:
-                    st.markdown(f"- 🟢 {r}")
-            words = top_words(model, text)
-            if words:
-                st.subheader("Modelin diqqət etdiyi sözlər")
-                st.write(", ".join(f"`{w}`" for w, _ in words))
-            if v != "safe":
-                st.info("**Məsləhət:** linkə keçməyin, kart məlumatlarını, PIN və SMS kodunu heç kimə verməyin. "
-                        "Şübhə varsa, bankın və ya qurumun rəsmi nömrəsinə özünüz zəng edin.")
-            st.caption("Bu alət tədqiqat məqsədlidir və 100% dəqiq deyil. Son qərarı ehtiyatla verin.")
+            show_result(text)
 
 with tab2:
     st.markdown("""
 **Metod.** Mətn TF-IDF üsulu ilə ədədlərə çevrilir (sözlər və 2–5 simvolluq hissələr). Sonra **Logistik Reqressiya**
 modeli mesajın fırıldaq olma ehtimalını hesablayır. Əlavə olaraq qaydalara əsaslanan yoxlama mesajdakı linkləri,
 təcililik sözlərini, kart/PIN/kod tələbini və hədiyyə vədlərini tapıb izah edir.
+
+**Ekran şəkli:** yüklənən şəkildəki mətn Tesseract OCR proqramı ilə (Azərbaycan + ingilis dili) oxunur,
+sonra eyni modelə verilir. Oxunan mətni yoxlamadan əvvəl düzəltmək olar.
 
 **Qərar:** ehtimal ≥ 50% → *Fırıldaq*; ehtimal 30–50% və ya güclü şübhəli əlamətlər → *Şübhəli*; əks halda → *Təhlükəsiz*.
 """)
