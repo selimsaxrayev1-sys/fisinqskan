@@ -117,9 +117,9 @@ with tabs[0]:
         "ayırmaqda çətinlik çəkirlər.")
     c1, c2 = st.columns([1, 1])
     with c1:
-        st.image("assets/real_fake_sms.jpg", caption="Real saxta SMS-lər: Bank Respublika və Azərpoçt adından", width="stretch")
+        st.image("real_fake_sms.jpg", caption="Real saxta SMS-lər: Bank Respublika və Azərpoçt adından", width="stretch")
     with c2:
-        st.image("assets/real_fake_azerpost.jpg", caption="Saxta 'gömrük rüsumu' SMS-i", width="stretch")
+        st.image("real_fake_azerpost.jpg", caption="Saxta 'gömrük rüsumu' SMS-i", width="stretch")
         st.markdown(
             "Bu mesajlarda ümumi əlamətlər var: **rəsmi quruma oxşayan saxta link** "
             "(bank-respublika.info, azerposttrack.cc), **təcililik** (\"24 saat ərzində\") və "
